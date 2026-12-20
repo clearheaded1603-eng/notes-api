@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Каталог заметок с API — Демо</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-hover: #1c222b;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --ok: #3fb950;
+      --warn: #d29922;
+      --err: #f85149;
+      --radius: 12px;
+      --container: 960px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 28px 18px 56px;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .container {
+      max-width: var(--container);
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(88, 166, 255, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 3.8vw, 2.25rem);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      max-width: 680px;
+      margin-bottom: 24px;
+      font-size: 0.98rem;
+    }
+
+    /* Панель поиска, фильтров и действий */
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+    }
+
+    input,
+    textarea,
+    select,
+    button {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.95rem;
+    }
+
+    .search-input:focus,
+    .field-input:focus,
+    .field-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .clear-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d1117;
+    }
+
+    .btn-primary:hover {
+      background: #79b8ff;
+      border-color: #79b8ff;
+    }
+
+    .tags-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tag-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tag-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .source-badge {
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .source-badge.fallback {
+      color: var(--warn);
+    }
+
+    /* Форма добавления заметки */
+    .create-box {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .create-box.open {
+      display: block;
+    }
+
+    .create-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.92rem;
+    }
+
+    .field-textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    /* Состояния: загрузка, пустой список, ошибка */
+    .state-box {
+      display: none;
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .state-box.visible {
+      display: block;
+    }
+
+    .state-title {
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .state-box.error .state-title {
+      color: var(--err);
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Сетка заметок */
+    .notes-grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+    }
+
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.18s, transform 0.18s, background 0.18s;
+    }
+
+    .note-card:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+
+    .note-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .note-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .note-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .note-title {
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .note-excerpt {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .note-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .note-id {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Модальное окно просмотра заметки */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(1, 4, 9, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      line-height: 1.3;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .modal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .modal-body {
+      color: var(--text);
+      font-size: 0.96rem;
+      white-space: pre-line;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="https://clearheaded1603-eng.github.io/Portfolio/">← Вернуться в портфолио</a>
+      <span class="pill">Кейс #1 · notes-api</span>
+    </div>
+
+    <h1>Каталог заметок с API</h1>
+    <p class="subtitle">
+      Клиентский каталог заметок: загружает записи по API, фильтрует и ищет по тексту без перезагрузки страницы,
+      корректно показывает состояния загрузки и пустого списка и открывает детали в модальном окне.
+    </p>
+
+    <section class="controls-card" aria-label="Поиск и фильтры">
+      <div class="controls-row">
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Поиск по заголовку, тексту или тегу..."
+            aria-label="Поиск по заметкам"
+          />
+          <button type="button" id="clearSearchBtn" class="clear-btn" aria-label="Очистить поиск">×</button>
+        </div>
+        <button type="button" id="toggleCreateBtn" class="btn">+ Новая заметка</button>
+        <button type="button" id="reloadBtn" class="btn">Обновить из API</button>
+      </div>
+
+      <div class="tags-bar" id="tagsBar" role="group" aria-label="Фильтр по категориям"></div>
+    </section>
+
+    <section id="createBox" class="create-box" aria-label="Добавить заметку">
+      <strong>Добавить тестовую заметку</strong>
+      <form id="createNoteForm" class="create-grid">
+        <input type="text" id="noteTitleInput" class="field-input" placeholder="Заголовок заметки" required />
+        <select id="noteTagInput" class="field-input" aria-label="Категория">
+          <option value="Работа">Работа</option>
+          <option value="Идеи">Идеи</option>
+          <option value="Учёба">Учёба</option>
+        </select>
+        <textarea id="noteBodyInput" class="field-textarea" placeholder="Текст заметки..." required></textarea>
+        <div class="controls-row">
+          <button type="submit" class="btn btn-primary">Сохранить в список</button>
+          <button type="button" id="cancelCreateBtn" class="btn">Отмена</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="meta-strip">
+      <span id="counterLabel">Загрузка записей...</span>
+      <span id="sourceLabel" class="source-badge">API: JSONPlaceholder</span>
+    </div>
+
+    <!-- Состояние загрузки -->
+    <div id="loadingState" class="state-box visible">
+      <div class="spinner"></div>
+      <div class="state-title">Загружаем заметки...</div>
+      <div>Получаем данные через Fetch API</div>
+    </div>
+
+    <!-- Состояние ошибки -->
+    <div id="errorState" class="state-box error">
+      <div class="state-title">Не удалось загрузить данные с API</div>
+      <p id="errorMessage" style="margin-bottom: 12px;">Проверьте подключение к сети и попробуйте ещё раз.</p>
+      <button type="button" id="retryBtn" class="btn btn-primary">Повторить запрос</button>
+    </div>
+
+    <!-- Состояние пустого списка / пустого поиска -->
+    <div id="emptyState" class="state-box">
+      <div class="state-title">Заметок не найдено</div>
+      <p id="emptyMessage" style="margin-bottom: 12px;">Попробуйте изменить поисковый запрос или сбросить фильтр категории.</p>
+      <button type="button" id="resetFiltersBtn" class="btn">Сбросить фильтры</button>
+    </div>
+
+    <!-- Список заметок -->
+    <div id="notesGrid" class="notes-grid"></div>
+  </div>
+
+  <!-- Модальное окно деталей заметки -->
+  <div id="noteModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle" class="modal-title"></h2>
+        <button type="button" id="modalCloseBtn" class="modal-close" aria-label="Закрыть окно">✕</button>
+      </div>
+      <div class="modal-meta">
+        <span id="modalTag" class="note-tag"></span>
+        <span id="modalDate"></span>
+        <span id="modalId"></span>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://jsonplaceholder.typicode.com/posts?_limit=9';
+    const TAGS = ['Все', 'Работа', 'Идеи', 'Учёба'];
+    const FALLBACK_NOTES = [
+      {
+        id: 101,
+        tag: 'Работа',
+        date: '14 дек 2026',
+        title: 'Чек-лист перед сдачей лендинга',
+        body: 'Проверить отображение на экранах от 360px до 1440px, контраст кнопок, работу форм при пустых полях и отсутствие горизонтального скролла.'
+      },
+      {
+        id: 102,
+        tag: 'Идеи',
+        date: '12 дек 2026',
+        title: 'Идеи для мини-виджетов на чистом JS',
+        body: 'Добавить быстрый поиск по списку, сохранение фильтров в URL или LocalStorage и аккуратные состояния загрузки без тяжёлых фреймворков.'
+      },
+      {
+        id: 103,
+        tag: 'Учёба',
+        date: '10 дек 2026',
+        title: 'Разбор состояний при работе с Fetch API',
+        body: 'Важно разделять три состояния интерфейса: идёт запрос (loading), данные пришли пустыми (empty) и запрос упал с ошибкой (error).'
+      }
+    ];
+
+    let notes = [];
+    let activeTag = 'Все';
+    let searchQuery = '';
+
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const tagsBar = document.getElementById('tagsBar');
+    const notesGrid = document.getElementById('notesGrid');
+    const counterLabel = document.getElementById('counterLabel');
+    const sourceLabel = document.getElementById('sourceLabel');
+
+    const loadingState = document.getElementById('loadingState');
+    const errorState = document.getElementById('errorState');
+    const errorMessage = document.getElementById('errorMessage');
+    const emptyState = document.getElementById('emptyState');
+
+    const toggleCreateBtn = document.getElementById('toggleCreateBtn');
+    const createBox = document.getElementById('createBox');
+    const cancelCreateBtn = document.getElementById('cancelCreateBtn');
+    const createNoteForm = document.getElementById('createNoteForm');
+    const noteTitleInput = document.getElementById('noteTitleInput');
+    const noteTagInput = document.getElementById('noteTagInput');
+    const noteBodyInput = document.getElementById('noteBodyInput');
+
+    const reloadBtn = document.getElementById('reloadBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+    const noteModal = document.getElementById('noteModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalTag = document.getElementById('modalTag');
+    const modalDate = document.getElementById('modalDate');
+    const modalId = document.getElementById('modalId');
+    const modalBody = document.getElementById('modalBody');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+    function setViewState(state) {
+      loadingState.classList.toggle('visible', state === 'loading');
+      errorState.classList.toggle('visible', state === 'error');
+      emptyState.classList.toggle('visible', state === 'empty');
+      notesGrid.style.display = state === 'list' ? 'grid' : 'none';
+    }
+
+    function mapApiPosts(posts) {
+      const palette = ['Работа', 'Идеи', 'Учёба'];
+      return posts.map((post, idx) => ({
+        id: post.id,
+        tag: palette[idx % palette.length],
+        date: `Запись #${post.id}`,
+        title: post.title.charAt(0).toUpperCase() + post.title.slice(1),
+        body: post.body.replace(/\n+/g, ' ').trim()
+      }));
+    }
+
+    async function loadNotes() {
+      setViewState('loading');
+      counterLabel.textContent = 'Загрузка записей...';
+
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        notes = Array.isArray(data) && data.length ? mapApiPosts(data) : FALLBACK_NOTES;
+        sourceLabel.textContent = 'Источник: REST API (JSONPlaceholder)';
+        sourceLabel.classList.remove('fallback');
+        renderNotes();
+      } catch (err) {
+        // Резервный локальный набор, чтобы демо всегда оставалось наглядным
+        notes = [...FALLBACK_NOTES];
+        sourceLabel.textContent = 'Источник: локальный фолбэк (офлайн/ошибка API)';
+        sourceLabel.classList.add('fallback');
+        errorMessage.textContent = `Ошибка запроса (${err.message}). Показаны локальные записи для проверки интерфейса.`;
+        renderNotes();
+      }
+    }
+
+    function renderTags() {
+      tagsBar.innerHTML = '';
+      TAGS.forEach(tag => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `tag-btn${activeTag === tag ? ' active' : ''}`;
+        btn.textContent = tag;
+        btn.addEventListener('click', () => {
+          activeTag = tag;
+          renderTags();
+          renderNotes();
+        });
+        tagsBar.appendChild(btn);
+      });
+    }
+
+    function getFilteredNotes() {
+      const q = searchQuery.trim().toLowerCase();
+      return notes.filter(item => {
+        const matchesTag = activeTag === 'Все' || item.tag === activeTag;
+        if (!matchesTag) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.body.toLowerCase().includes(q) ||
+          item.tag.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function openModal(note) {
+      modalTitle.textContent = note.title;
+      modalTag.textContent = note.tag;
+      modalDate.textContent = note.date;
+      modalId.textContent = `ID: ${note.id}`;
+      modalBody.textContent = note.body;
+      noteModal.classList.add('open');
+      noteModal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+    }
+
+    function closeModal() {
+      noteModal.classList.remove('open');
+      noteModal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+    }
+
+    function renderNotes() {
+      const filtered = getFilteredNotes();
+      counterLabel.textContent = `Показано заметок: ${filtered.length} из ${notes.length}`;
+      notesGrid.innerHTML = '';
+
+      if (notes.length === 0) {
+        setViewState('error');
+        return;
+      }
+
+      if (filtered.length === 0) {
+        setViewState('empty');
+        return;
+      }
+
+      setViewState('list');
+
+      filtered.forEach(note => {
+        const card = document.createElement('article');
+        card.className = 'note-card';
+
+        const top = document.createElement('div');
+        const metaRow = document.createElement('div');
+        metaRow.className = 'note-top';
+
+        const tagSpan = document.createElement('span');
+        tagSpan.className = 'note-tag';
+        tagSpan.textContent = note.tag;
+
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'note-date';
+        dateSpan.textContent = note.date;
+
+        metaRow.appendChild(tagSpan);
+        metaRow.appendChild(dateSpan);
+
+        const h3 = document.createElement('h3');
+        h3.className = 'note-title';
+        h3.textContent = note.title;
+
+        const p = document.createElement('p');
+        p.className = 'note-excerpt';
+        p.textContent = note.body;
+
+        top.appendChild(metaRow);
+        top.appendChild(h3);
+        top.appendChild(p);
+
+        const footer = document.createElement('div');
+        footer.className = 'note-footer';
+
+        const idSpan = document.createElement('span');
+        idSpan.className = 'note-id';
+        idSpan.textContent = `#${note.id}`;
+
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'btn';
+        openBtn.textContent = 'Открыть';
+        openBtn.addEventListener('click', () => openModal(note));
+
+        footer.appendChild(idSpan);
+        footer.appendChild(openBtn);
+
+        card.appendChild(top);
+        card.appendChild(footer);
+        notesGrid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      clearSearchBtn.classList.toggle('visible', searchQuery.trim().length > 0);
+      renderNotes();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.remove('visible');
+      renderNotes();
+      searchInput.focus();
+    });
+
+    function resetAllFilters() {
+      activeTag = 'Все';
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.remove('visible');
+      renderTags();
+      renderNotes();
+    }
+
+    resetFiltersBtn.addEventListener('click', resetAllFilters);
+    reloadBtn.addEventListener('click', loadNotes);
+    retryBtn.addEventListener('click', loadNotes);
+
+    toggleCreateBtn.addEventListener('click', () => {
+      createBox.classList.toggle('open');
+      if (createBox.classList.contains('open')) noteTitleInput.focus();
+    });
+
+    cancelCreateBtn.addEventListener('click', () => {
+      createBox.classList.remove('open');
+      createNoteForm.reset();
+    });
+
+    createNoteForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const title = noteTitleInput.value.trim();
+      const body = noteBodyInput.value.trim();
+      if (!title || !body) return;
+
+      notes.unshift({
+        id: Date.now() % 10000,
+        tag: noteTagInput.value,
+        date: 'Сегодня',
+        title,
+        body
+      });
+
+      createNoteForm.reset();
+      createBox.classList.remove('open');
+      resetAllFilters();
+    });
+
+    modalCloseBtn.addEventListener('click', closeModal);
+    noteModal.addEventListener('click', e => {
+      if (e.target === noteModal) closeModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && noteModal.classList.contains('open')) closeModal();
+    });
+
+    renderTags();
+    loadNotes();
+  </script>
+</body>
+</html>
