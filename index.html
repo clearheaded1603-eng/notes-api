@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+[20.12.2026 17:13] Stanislav Alexandrovich: <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
@@ -195,7 +195,7 @@
       background: var(--surface-hover);
       color: var(--text);
     }
-    .btn {
+[20.12.2026 17:13] Stanislav Alexandrovich: .btn {
       padding: 9px 14px;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -393,7 +393,7 @@
       margin-bottom: 6px;
       line-height: 1.35;
     }
-    .note-excerpt {
+[20.12.2026 17:13] Stanislav Alexandrovich: .note-excerpt {
       color: var(--text-muted);
       font-size: 0.9rem;
       display: -webkit-box;
@@ -534,7 +534,7 @@
       <strong id="createTitle">Добавить тестовую заметку</strong>
       <form id="createNoteForm" class="create-grid">
         <input type="text" id="noteTitleInput" class="field-input" placeholder="Заголовок заметки" required />
-        <select id="noteTagInput" class="field-input">
+[20.12.2026 17:13] Stanislav Alexandrovich: <select id="noteTagInput" class="field-input">
           <option value="work">Работа</option>
           <option value="ideas">Идеи</option>
           <option value="study">Учёба</option>
@@ -549,10 +549,10 @@
 
     <div class="meta-strip">
       <span id="counterLabel">Загрузка записей...</span>
-      <span id="sourceLabel" class="source-badge">API: JSONPlaceholder</span>
+      <span id="sourceLabel" class="source-badge">Источник: каталог (RU)</span>
     </div>
 
-    <div id="loadingState" class="state-box visible">
+    <div id="loadingState" class="state-box">
       <div class="spinner"></div>
       <div class="state-title" id="loadingTitle">Загружаем заметки...</div>
       <div id="loadingSubtitle">Получаем данные через Fetch API</div>
@@ -620,13 +620,14 @@
         loadingSubtitle: 'Получаем данные через Fetch API',
         errorTitle: 'Не удалось загрузить данные с API',
         errorDefault: 'Проверьте подключение к сети и попробуйте ещё раз.',
-        errorFallback: (msg) => Ошибка запроса (${msg}). Показаны локальные записи для проверки интерфейса.,
+[20.12.2026 17:13] Stanislav Alexandrovich: errorFallback: (msg) => Ошибка запроса (${msg}). Показаны локальные записи для проверки интерфейса.,
         retry: 'Повторить запрос',
         emptyTitle: 'Заметок не найдено',
         emptyMessage: 'Попробуйте изменить поисковый запрос или сбросить фильтр категории.',
         resetFilters: 'Сбросить фильтры',
-        sourceApi: 'Источник: REST API (JSONPlaceholder)',
-        sourceFallback: 'Источник: локальный фолбэк (офлайн/ошибка API)',
+        sourceCatalog: 'Источник: каталог заметок (RU)',
+        sourceApiEn: 'Источник: REST API (JSONPlaceholder, EN)',
+        sourceFallback: 'Источник: резервный каталог (EN)',
         counter: (shown, total) => Показано заметок: ${shown} из ${total},
         recordPrefix: 'Запись #',
         today: 'Сегодня',
@@ -638,27 +639,48 @@
           ideas: 'Идеи',
           study: 'Учёба'
         },
-        fallbackNotes: [
+        catalogNotes: [
           {
-            id: 101,
+            id: 1,
             tag: 'work',
-            date: '14 дек 2026',
+            date: 'Запись #1',
             title: 'Чек-лист перед сдачей лендинга',
             body: 'Проверить отображение на экранах от 360px до 1440px, контраст кнопок, работу форм при пустых полях и отсутствие горизонтального скролла.'
           },
           {
-            id: 102,
+            id: 2,
             tag: 'ideas',
-            date: '12 дек 2026',
+            date: 'Запись #2',
             title: 'Идеи для мини-виджетов на чистом JS',
             body: 'Добавить быстрый поиск по списку, сохранение фильтров в URL или LocalStorage и аккуратные состояния загрузки без тяжёлых фреймворков.'
           },
           {
-            id: 103,
+            id: 3,
             tag: 'study',
-            date: '10 дек 2026',
+            date: 'Запись #3',
             title: 'Разбор состояний при работе с Fetch API',
             body: 'Важно разделять три состояния интерфейса: идёт запрос (loading), данные пришли пустыми (empty) и запрос упал с ошибкой (error).'
+          },
+          {
+            id: 4,
+            tag: 'work',
+            date: 'Запись #4',
+            title: 'Подготовка демо для портфолио',
+            body: 'Убедиться, что каждый кейс открывается по прямой ссылке с GitHub Pages и имеет понятную кнопку возврата на главную страницу.'
+          },
+          {
+            id: 5,
+            tag: 'ideas',
+            date: 'Запись #5',
+            title: 'Единый переключатель языка RU / EN',
+            body: 'Синхронизировать язык между основным портфолио и отдельными репозиториями кейсов через localStorage и query-параметр.'
+          },
+          {
+            id: 6,
+            tag: 'study',
+            date: 'Запись #6',
+            title: 'Доступность модальных окон',
+            body: 'Поддержать закрытие по клавише Escape, клику по фону и блокировку прокрутки страницы позади диалога.'
           }
         ]
       },
@@ -688,13 +710,14 @@
         loadingSubtitle: 'Fetching data via Fetch API',
         errorTitle: 'Failed to load data from API',
         errorDefault: 'Check your network connection and try again.',
-        errorFallback: (msg) => Request error (${msg}). Showing local fallback notes to inspect the UI.,
+[20.12.2026 17:13] Stanislav Alexandrovich: errorFallback: (msg) => Request error (${msg}). Showing fallback notes to inspect the UI.,
         retry: 'Retry request',
         emptyTitle: 'No notes found',
         emptyMessage: 'Try changing your search query or resetting the category filter.',
         resetFilters: 'Reset filters',
-        sourceApi: 'Source: REST API (JSONPlaceholder)',
-        sourceFallback: 'Source: local fallback (offline/API error)',
+        sourceCatalog: 'Source: fallback catalog (EN)',
+        sourceApiEn: 'Source: REST API (JSONPlaceholder)',
+        sourceFallback: 'Source: fallback catalog (EN)',
         counter: (shown, total) => Showing ${shown} of ${total} notes,
         recordPrefix: 'Record #',
         today: 'Today',
@@ -706,27 +729,48 @@
           ideas: 'Ideas',
           study: 'Study'
         },
-        fallbackNotes: [
+        catalogNotes: [
           {
-            id: 101,
+            id: 1,
             tag: 'work',
-            date: 'Dec 14, 2026',
+            date: 'Record #1',
             title: 'Landing page launch checklist',
             body: 'Verify layout from 360px to 1440px, button contrast, empty-state form validation, and zero horizontal overflow.'
           },
           {
-            id: 102,
+            id: 2,
             tag: 'ideas',
-            date: 'Dec 12, 2026',
+            date: 'Record #2',
             title: 'Vanilla JS mini-widget ideas',
             body: 'Add instant list filtering, URL or LocalStorage filter persistence, and clean loading states without heavy frameworks.'
           },
           {
-            id: 103,
+            id: 3,
             tag: 'study',
-            date: 'Dec 10, 2026',
+            date: 'Record #3',
             title: 'Handling Fetch API UI states',
             body: 'Separate three interface states clearly: in-flight (loading), empty result set (empty), and failed request (error).'
+          },
+          {
+            id: 4,
+            tag: 'work',
+            date: 'Record #4',
+            title: 'Portfolio demo verification',
+            body: 'Make sure every case opens from GitHub Pages and includes a clear link back to the main portfolio.'
+          },
+          {
+            id: 5,
+            tag: 'ideas',
+            date: 'Record #5',
+            title: 'Consistent RU / EN switcher',
+            body: 'Keep language selection aligned across the main portfolio and standalone case repositories.'
+          },
+          {
+            id: 6,
+            tag: 'study',
+            date: 'Record #6',
+            title: 'Modal accessibility basics',
+            body: 'Support closing via Escape, backdrop click, and body scroll locking while the dialog is open.'
           }
         ]
       }
@@ -744,13 +788,12 @@
     }
 
     let currentLang = detectInitialLang();
-    let apiNotes = [];
+    let apiEnNotes = [];
     let customNotes = [];
     let activeTag = 'all';
     let searchQuery = '';
-    let isUsingFallback = false;
-    let lastErrorMessage = '';
-    let isLoading = true;
+    let isUsingApiEn = false;
+    let isLoading = false;
     let activeModalNote = null;
 
     const backLink = document.getElementById('backLink');
@@ -765,7 +808,7 @@
     const tagsBar = document.getElementById('tagsBar');
 
     const createBox = document.getElementById('createBox');
-    const createTitle = document.getElementById('createTitle');
+[20.12.2026 17:13] Stanislav Alexandrovich: const createTitle = document.getElementById('createTitle');
     const createNoteForm = document.getElementById('createNoteForm');
     const noteTitleInput = document.getElementById('noteTitleInput');
     const noteTagInput = document.getElementById('noteTagInput');
@@ -800,10 +843,13 @@
     function t() {
       return I18N[currentLang];
     }
+
     function getAllNotes() {
       const dict = t();
-      const fallbackMapped = dict.fallbackNotes.map(item => ({ ...item, isCustom: false }));
-      const base = isUsingFallback ? fallbackMapped : apiNotes;
+      const base =
+        currentLang === 'en' && isUsingApiEn && apiEnNotes.length
+          ? apiEnNotes
+          : dict.catalogNotes;
       const customMapped = customNotes.map(item => ({
         ...item,
         date: item.isToday ? dict.today : item.date
@@ -818,16 +864,15 @@
       notesGrid.style.display = state === 'list' ? 'grid' : 'none';
     }
 
-    function mapApiPosts(posts) {
-      const dict = t();
+    function mapApiPostsEn(posts) {
+      const dict = I18N.en;
       const palette = ['work', 'ideas', 'study'];
       return posts.map((post, idx) => ({
         id: post.id,
         tag: palette[idx % palette.length],
         date: ${dict.recordPrefix}${post.id},
         title: post.title.charAt(0).toUpperCase() + post.title.slice(1),
-        body: post.body.replace(/\n+/g, ' ').trim(),
-        isCustom: false
+        body: post.body.replace(/\n+/g, ' ').trim()
       }));
     }
 
@@ -850,8 +895,7 @@
 
       toggleCreateBtn.textContent = dict.toggleCreate;
       reloadBtn.textContent = dict.reload;
-
-      createBox.setAttribute('aria-label', dict.createBoxAria);
+[20.12.2026 17:13] Stanislav Alexandrovich: createBox.setAttribute('aria-label', dict.createBoxAria);
       createTitle.textContent = dict.createTitle;
       noteTitleInput.placeholder = dict.noteTitlePlaceholder;
       noteTagInput.setAttribute('aria-label', dict.noteTagAria);
@@ -875,22 +919,19 @@
         btn.classList.toggle('active', btn.dataset.lang === currentLang);
       });
 
-      if (!isLoading && !isUsingFallback && apiNotes.length) {
-        apiNotes = apiNotes.map(n => ({ ...n, date: ${dict.recordPrefix}${n.id} }));
+      if (currentLang === 'ru') {
+        sourceLabel.textContent = dict.sourceCatalog;
+        sourceLabel.classList.remove('fallback');
+      } else if (isUsingApiEn && apiEnNotes.length) {
+        sourceLabel.textContent = dict.sourceApiEn;
+        sourceLabel.classList.remove('fallback');
+      } else {
+        sourceLabel.textContent = dict.sourceFallback;
+        sourceLabel.classList.add('fallback');
       }
-
-      sourceLabel.textContent = isUsingFallback ? dict.sourceFallback : dict.sourceApi;
-      sourceLabel.classList.toggle('fallback', isUsingFallback);
-      errorMessage.textContent = lastErrorMessage
-        ? dict.errorFallback(lastErrorMessage)
-        : dict.errorDefault;
 
       renderTags();
-      if (isLoading) {
-        counterLabel.textContent = dict.loadingText;
-      } else {
-        renderNotes();
-      }
+      renderNotes();
 
       if (activeModalNote) {
         const refreshed = getAllNotes().find(n => n.id === activeModalNote.id) || activeModalNote;
@@ -898,32 +939,25 @@
       }
     }
 
-    async function loadNotes() {
+    async function loadNotesFromApi() {
       const dict = t();
       isLoading = true;
       setViewState('loading');
       counterLabel.textContent = dict.loadingText;
-      [20.12.2026 17:02] Stanislav Alexandrovich: try {
+
+      try {
         const res = await fetch(API_URL);
         if (!res.ok) throw new Error(HTTP ${res.status});
         const data = await res.json();
-        if (!Array.isArray(data) || !data.length) {
-          throw new Error('Empty payload');
-        }
-        isUsingFallback = false;
-        lastErrorMessage = '';
-        apiNotes = mapApiPosts(data);
-        sourceLabel.textContent = dict.sourceApi;
-        sourceLabel.classList.remove('fallback');
+        if (!Array.isArray(data) || !data.length) throw new Error('Empty payload');
+        apiEnNotes = mapApiPostsEn(data);
+        isUsingApiEn = currentLang === 'en';
       } catch (err) {
-        isUsingFallback = true;
-        lastErrorMessage = err.message || 'Network error';
-        sourceLabel.textContent = dict.sourceFallback;
-        sourceLabel.classList.add('fallback');
-        errorMessage.textContent = dict.errorFallback(lastErrorMessage);
+        isUsingApiEn = false;
+        errorMessage.textContent = dict.errorFallback(err.message || 'Network error');
       } finally {
         isLoading = false;
-        renderNotes();
+        applyTranslations();
       }
     }
 
@@ -974,8 +1008,7 @@
       noteModal.setAttribute('aria-hidden', 'false');
       document.body.classList.add('modal-open');
     }
-
-    function closeModal() {
+[20.12.2026 17:13] Stanislav Alexandrovich: function closeModal() {
       activeModalNote = null;
       noteModal.classList.remove('open');
       noteModal.setAttribute('aria-hidden', 'true');
@@ -983,6 +1016,7 @@
     }
 
     function renderNotes() {
+      if (isLoading) return;
       const dict = t();
       const allNotes = getAllNotes();
       const filtered = getFilteredNotes();
@@ -1031,7 +1065,8 @@
         top.appendChild(metaRow);
         top.appendChild(h3);
         top.appendChild(p);
-[20.12.2026 17:02] Stanislav Alexandrovich: const footer = document.createElement('div');
+
+        const footer = document.createElement('div');
         footer.className = 'note-footer';
 
         const idSpan = document.createElement('span');
@@ -1061,7 +1096,11 @@
         try {
           localStorage.setItem(LANG_STORAGE_KEY, currentLang);
         } catch (_) {}
-        applyTranslations();
+        if (currentLang === 'en' && !apiEnNotes.length) {
+          loadNotesFromApi();
+        } else {
+          applyTranslations();
+        }
       });
     });
 
@@ -1089,8 +1128,8 @@
     }
 
     resetFiltersBtn.addEventListener('click', resetAllFilters);
-    reloadBtn.addEventListener('click', loadNotes);
-    retryBtn.addEventListener('click', loadNotes);
+    reloadBtn.addEventListener('click', loadNotesFromApi);
+    retryBtn.addEventListener('click', loadNotesFromApi);
 
     toggleCreateBtn.addEventListener('click', () => {
       createBox.classList.toggle('open');
@@ -1101,8 +1140,7 @@
       createBox.classList.remove('open');
       createNoteForm.reset();
     });
-
-    createNoteForm.addEventListener('submit', e => {
+[20.12.2026 17:13] Stanislav Alexandrovich: createNoteForm.addEventListener('submit', e => {
       e.preventDefault();
       const title = noteTitleInput.value.trim();
       const body = noteBodyInput.value.trim();
@@ -1131,7 +1169,6 @@
     });
 
     applyTranslations();
-    loadNotes();
   </script>
 </body>
 </html>
