@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
   <title>Каталог заметок с API — Демо</title>
   <style>
     :root {
       --bg: #0d1117;
       --surface: #161b22;
-      --surface-hover: #1c222b;
+      --surface-hover: #1f2630;
       --border: #30363d;
       --text: #e6edf3;
       --text-muted: #8b949e;
@@ -93,6 +94,8 @@
     }
 
     .lang-btn {
+      appearance: none;
+      -webkit-appearance: none;
       border: none;
       background: transparent;
       color: var(--text-muted);
@@ -101,7 +104,6 @@
       padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
     }
 
     .lang-btn.active {
@@ -151,7 +153,6 @@
     select,
     button {
       font-family: inherit;
-      color: inherit;
     }
 
     .search-input {
@@ -160,6 +161,7 @@
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
+      color: var(--text);
       font-size: 0.95rem;
     }
 
@@ -190,28 +192,21 @@
     .clear-btn.visible {
       display: inline-flex;
     }
-
-    .clear-btn:hover {
-      background: var(--surface-hover);
-      color: var(--text);
-    }
-[20.12.2026 17:13] Stanislav Alexandrovich: .btn {
+[20.12.2026 17:25] Stanislav Alexandrovich: .btn {
+      appearance: none;
+      -webkit-appearance: none;
       padding: 9px 14px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-hover);
+      color: var(--text);
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, transform 0.12s;
     }
 
     .btn:hover {
       border-color: var(--accent);
-    }
-
-    .btn:active {
-      transform: scale(0.98);
     }
 
     .btn-primary {
@@ -233,6 +228,8 @@
     }
 
     .tag-btn {
+      appearance: none;
+      -webkit-appearance: none;
       padding: 5px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
@@ -294,6 +291,7 @@
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
+      color: var(--text);
       font-size: 0.92rem;
     }
 
@@ -357,13 +355,11 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
-      transition: border-color 0.18s, transform 0.18s, background 0.18s;
     }
 
     .note-card:hover {
       border-color: var(--accent);
       background: var(--surface-hover);
-      transform: translateY(-2px);
     }
 
     .note-top {
@@ -393,7 +389,7 @@
       margin-bottom: 6px;
       line-height: 1.35;
     }
-[20.12.2026 17:13] Stanislav Alexandrovich: .note-excerpt {
+[20.12.2026 17:25] Stanislav Alexandrovich: .note-excerpt {
       color: var(--text-muted);
       font-size: 0.9rem;
       display: -webkit-box;
@@ -439,7 +435,6 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
 
     .modal-head {
@@ -465,11 +460,6 @@
       cursor: pointer;
       font-size: 1.05rem;
       flex-shrink: 0;
-    }
-
-    .modal-close:hover {
-      color: var(--text);
-      border-color: var(--accent);
     }
 
     .modal-meta {
@@ -526,7 +516,6 @@
         <button type="button" id="toggleCreateBtn" class="btn">+ Новая заметка</button>
         <button type="button" id="reloadBtn" class="btn">Обновить из API</button>
       </div>
-
       <div class="tags-bar" id="tagsBar" role="group"></div>
     </section>
 
@@ -534,9 +523,9 @@
       <strong id="createTitle">Добавить тестовую заметку</strong>
       <form id="createNoteForm" class="create-grid">
         <input type="text" id="noteTitleInput" class="field-input" placeholder="Заголовок заметки" required />
-[20.12.2026 17:13] Stanislav Alexandrovich: <select id="noteTagInput" class="field-input">
+        <select id="noteTagInput" class="field-input">
           <option value="work">Работа</option>
-          <option value="ideas">Идеи</option>
+[20.12.2026 17:25] Stanislav Alexandrovich: <option value="ideas">Идеи</option>
           <option value="study">Учёба</option>
         </select>
         <textarea id="noteBodyInput" class="field-textarea" placeholder="Текст заметки..." required></textarea>
@@ -548,8 +537,8 @@
     </section>
 
     <div class="meta-strip">
-      <span id="counterLabel">Загрузка записей...</span>
-      <span id="sourceLabel" class="source-badge">Источник: каталог (RU)</span>
+      <span id="counterLabel">Показано заметок: 0 из 0</span>
+      <span id="sourceLabel" class="source-badge">Источник: каталог заметок (RU)</span>
     </div>
 
     <div id="loadingState" class="state-box">
@@ -601,17 +590,11 @@
         pageTitle: 'Каталог заметок с API',
         pageSubtitle:
           'Клиентский каталог заметок: загружает записи по API, фильтрует и ищет по тексту без перезагрузки страницы, корректно показывает состояния загрузки и пустого списка и открывает детали в модальном окне.',
-        controlsLabel: 'Поиск и фильтры',
         searchPlaceholder: 'Поиск по заголовку, тексту или тегу...',
-        searchAria: 'Поиск по заметкам',
-        clearAria: 'Очистить поиск',
-        tagsAria: 'Фильтр по категориям',
         toggleCreate: '+ Новая заметка',
         reload: 'Обновить из API',
-        createBoxAria: 'Добавить заметку',
         createTitle: 'Добавить тестовую заметку',
         noteTitlePlaceholder: 'Заголовок заметки',
-        noteTagAria: 'Категория',
         noteBodyPlaceholder: 'Текст заметки...',
         saveNote: 'Сохранить в список',
         cancel: 'Отмена',
@@ -619,66 +602,47 @@
         loadingTitle: 'Загружаем заметки...',
         loadingSubtitle: 'Получаем данные через Fetch API',
         errorTitle: 'Не удалось загрузить данные с API',
-        errorDefault: 'Проверьте подключение к сети и попробуйте ещё раз.',
-[20.12.2026 17:13] Stanislav Alexandrovich: errorFallback: (msg) => Ошибка запроса (${msg}). Показаны локальные записи для проверки интерфейса.,
+        errorFallback: (msg) => Ошибка запроса (${msg}). Показаны локальные записи.,
         retry: 'Повторить запрос',
         emptyTitle: 'Заметок не найдено',
         emptyMessage: 'Попробуйте изменить поисковый запрос или сбросить фильтр категории.',
         resetFilters: 'Сбросить фильтры',
         sourceCatalog: 'Источник: каталог заметок (RU)',
-        sourceApiEn: 'Источник: REST API (JSONPlaceholder, EN)',
+[20.12.2026 17:25] Stanislav Alexandrovich: sourceApiEn: 'Источник: REST API (JSONPlaceholder, EN)',
         sourceFallback: 'Источник: резервный каталог (EN)',
         counter: (shown, total) => Показано заметок: ${shown} из ${total},
         recordPrefix: 'Запись #',
         today: 'Сегодня',
         openNote: 'Открыть',
-        closeModalAria: 'Закрыть окно',
-        tags: {
-          all: 'Все',
-          work: 'Работа',
-          ideas: 'Идеи',
-          study: 'Учёба'
-        },
+        tags: { all: 'Все', work: 'Работа', ideas: 'Идеи', study: 'Учёба' },
         catalogNotes: [
           {
-            id: 1,
-            tag: 'work',
-            date: 'Запись #1',
+            id: 1, tag: 'work', date: 'Запись #1',
             title: 'Чек-лист перед сдачей лендинга',
             body: 'Проверить отображение на экранах от 360px до 1440px, контраст кнопок, работу форм при пустых полях и отсутствие горизонтального скролла.'
           },
           {
-            id: 2,
-            tag: 'ideas',
-            date: 'Запись #2',
+            id: 2, tag: 'ideas', date: 'Запись #2',
             title: 'Идеи для мини-виджетов на чистом JS',
             body: 'Добавить быстрый поиск по списку, сохранение фильтров в URL или LocalStorage и аккуратные состояния загрузки без тяжёлых фреймворков.'
           },
           {
-            id: 3,
-            tag: 'study',
-            date: 'Запись #3',
+            id: 3, tag: 'study', date: 'Запись #3',
             title: 'Разбор состояний при работе с Fetch API',
             body: 'Важно разделять три состояния интерфейса: идёт запрос (loading), данные пришли пустыми (empty) и запрос упал с ошибкой (error).'
           },
           {
-            id: 4,
-            tag: 'work',
-            date: 'Запись #4',
+            id: 4, tag: 'work', date: 'Запись #4',
             title: 'Подготовка демо для портфолио',
             body: 'Убедиться, что каждый кейс открывается по прямой ссылке с GitHub Pages и имеет понятную кнопку возврата на главную страницу.'
           },
           {
-            id: 5,
-            tag: 'ideas',
-            date: 'Запись #5',
+            id: 5, tag: 'ideas', date: 'Запись #5',
             title: 'Единый переключатель языка RU / EN',
             body: 'Синхронизировать язык между основным портфолио и отдельными репозиториями кейсов через localStorage и query-параметр.'
           },
           {
-            id: 6,
-            tag: 'study',
-            date: 'Запись #6',
+            id: 6, tag: 'study', date: 'Запись #6',
             title: 'Доступность модальных окон',
             body: 'Поддержать закрытие по клавише Escape, клику по фону и блокировку прокрутки страницы позади диалога.'
           }
@@ -691,17 +655,11 @@
         pageTitle: 'Notes Catalog with API',
         pageSubtitle:
           'Client-side notes catalog: fetches records from an API, filters and searches without reloads, handles loading and empty states, and opens details in a modal.',
-        controlsLabel: 'Search and filters',
         searchPlaceholder: 'Search by title, body, or tag...',
-        searchAria: 'Search notes',
-        clearAria: 'Clear search',
-        tagsAria: 'Filter by category',
         toggleCreate: '+ New note',
         reload: 'Reload API',
-        createBoxAria: 'Add note',
         createTitle: 'Add a sample note',
         noteTitlePlaceholder: 'Note title',
-        noteTagAria: 'Category',
         noteBodyPlaceholder: 'Note body...',
         saveNote: 'Save to list',
         cancel: 'Cancel',
@@ -709,8 +667,7 @@
         loadingTitle: 'Loading notes...',
         loadingSubtitle: 'Fetching data via Fetch API',
         errorTitle: 'Failed to load data from API',
-        errorDefault: 'Check your network connection and try again.',
-[20.12.2026 17:13] Stanislav Alexandrovich: errorFallback: (msg) => Request error (${msg}). Showing fallback notes to inspect the UI.,
+        errorFallback: (msg) => Request error (${msg}). Showing fallback notes.,
         retry: 'Retry request',
         emptyTitle: 'No notes found',
         emptyMessage: 'Try changing your search query or resetting the category filter.',
@@ -722,53 +679,35 @@
         recordPrefix: 'Record #',
         today: 'Today',
         openNote: 'Open',
-        closeModalAria: 'Close modal',
-        tags: {
-          all: 'All',
-          work: 'Work',
-          ideas: 'Ideas',
-          study: 'Study'
-        },
+        tags: { all: 'All', work: 'Work', ideas: 'Ideas', study: 'Study' },
         catalogNotes: [
           {
-            id: 1,
-            tag: 'work',
-            date: 'Record #1',
+            id: 1, tag: 'work', date: 'Record #1',
             title: 'Landing page launch checklist',
             body: 'Verify layout from 360px to 1440px, button contrast, empty-state form validation, and zero horizontal overflow.'
-          },
+[20.12.2026 17:25] Stanislav Alexandrovich: },
           {
-            id: 2,
-            tag: 'ideas',
-            date: 'Record #2',
+            id: 2, tag: 'ideas', date: 'Record #2',
             title: 'Vanilla JS mini-widget ideas',
             body: 'Add instant list filtering, URL or LocalStorage filter persistence, and clean loading states without heavy frameworks.'
           },
           {
-            id: 3,
-            tag: 'study',
-            date: 'Record #3',
+            id: 3, tag: 'study', date: 'Record #3',
             title: 'Handling Fetch API UI states',
             body: 'Separate three interface states clearly: in-flight (loading), empty result set (empty), and failed request (error).'
           },
           {
-            id: 4,
-            tag: 'work',
-            date: 'Record #4',
+            id: 4, tag: 'work', date: 'Record #4',
             title: 'Portfolio demo verification',
             body: 'Make sure every case opens from GitHub Pages and includes a clear link back to the main portfolio.'
           },
           {
-            id: 5,
-            tag: 'ideas',
-            date: 'Record #5',
+            id: 5, tag: 'ideas', date: 'Record #5',
             title: 'Consistent RU / EN switcher',
             body: 'Keep language selection aligned across the main portfolio and standalone case repositories.'
           },
           {
-            id: 6,
-            tag: 'study',
-            date: 'Record #6',
+            id: 6, tag: 'study', date: 'Record #6',
             title: 'Modal accessibility basics',
             body: 'Support closing via Escape, backdrop click, and body scroll locking while the dialog is open.'
           }
@@ -777,8 +716,7 @@
     };
 
     function detectInitialLang() {
-      const params = new URLSearchParams(window.location.search);
-      const qLang = params.get('lang');
+      const qLang = new URLSearchParams(window.location.search).get('lang');
       if (qLang === 'ru' || qLang === 'en') return qLang;
       try {
         const saved = localStorage.getItem(LANG_STORAGE_KEY);
@@ -796,81 +734,30 @@
     let isLoading = false;
     let activeModalNote = null;
 
-    const backLink = document.getElementById('backLink');
-    const casePill = document.getElementById('casePill');
-    const pageTitle = document.getElementById('pageTitle');
-    const pageSubtitle = document.getElementById('pageSubtitle');
-    const controlsSection = document.getElementById('controlsSection');
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
-    const toggleCreateBtn = document.getElementById('toggleCreateBtn');
-    const reloadBtn = document.getElementById('reloadBtn');
-    const tagsBar = document.getElementById('tagsBar');
+    const el = (id) => document.getElementById(id);
 
-    const createBox = document.getElementById('createBox');
-[20.12.2026 17:13] Stanislav Alexandrovich: const createTitle = document.getElementById('createTitle');
-    const createNoteForm = document.getElementById('createNoteForm');
-    const noteTitleInput = document.getElementById('noteTitleInput');
-    const noteTagInput = document.getElementById('noteTagInput');
-    const noteBodyInput = document.getElementById('noteBodyInput');
-    const saveNoteBtn = document.getElementById('saveNoteBtn');
-    const cancelCreateBtn = document.getElementById('cancelCreateBtn');
-
-    const counterLabel = document.getElementById('counterLabel');
-    const sourceLabel = document.getElementById('sourceLabel');
-    const notesGrid = document.getElementById('notesGrid');
-
-    const loadingState = document.getElementById('loadingState');
-    const loadingTitle = document.getElementById('loadingTitle');
-    const loadingSubtitle = document.getElementById('loadingSubtitle');
-    const errorState = document.getElementById('errorState');
-    const errorTitle = document.getElementById('errorTitle');
-    const errorMessage = document.getElementById('errorMessage');
-    const retryBtn = document.getElementById('retryBtn');
-    const emptyState = document.getElementById('emptyState');
-    const emptyTitle = document.getElementById('emptyTitle');
-    const emptyMessage = document.getElementById('emptyMessage');
-    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
-
-    const noteModal = document.getElementById('noteModal');
-    const modalTitle = document.getElementById('modalTitle');
-    const modalTag = document.getElementById('modalTag');
-    const modalDate = document.getElementById('modalDate');
-    const modalId = document.getElementById('modalId');
-    const modalBody = document.getElementById('modalBody');
-    const modalCloseBtn = document.getElementById('modalCloseBtn');
-
-    function t() {
-      return I18N[currentLang];
-    }
+    function t() { return I18N[currentLang]; }
 
     function getAllNotes() {
       const dict = t();
-      const base =
-        currentLang === 'en' && isUsingApiEn && apiEnNotes.length
-          ? apiEnNotes
-          : dict.catalogNotes;
-      const customMapped = customNotes.map(item => ({
-        ...item,
-        date: item.isToday ? dict.today : item.date
-      }));
+      const base = currentLang === 'en' && isUsingApiEn && apiEnNotes.length ? apiEnNotes : dict.catalogNotes;
+      const customMapped = customNotes.map((item) => ({ ...item, date: item.isToday ? dict.today : item.date }));
       return [...customMapped, ...base];
     }
 
     function setViewState(state) {
-      loadingState.classList.toggle('visible', state === 'loading');
-      errorState.classList.toggle('visible', state === 'error');
-      emptyState.classList.toggle('visible', state === 'empty');
-      notesGrid.style.display = state === 'list' ? 'grid' : 'none';
+      el('loadingState').classList.toggle('visible', state === 'loading');
+      el('errorState').classList.toggle('visible', state === 'error');
+      el('emptyState').classList.toggle('visible', state === 'empty');
+      el('notesGrid').style.display = state === 'list' ? 'grid' : 'none';
     }
 
     function mapApiPostsEn(posts) {
-      const dict = I18N.en;
       const palette = ['work', 'ideas', 'study'];
       return posts.map((post, idx) => ({
         id: post.id,
         tag: palette[idx % palette.length],
-        date: ${dict.recordPrefix}${post.id},
+        date: ${I18N.en.recordPrefix}${post.id},
         title: post.title.charAt(0).toUpperCase() + post.title.slice(1),
         body: post.body.replace(/\n+/g, ' ').trim()
       }));
@@ -880,61 +767,50 @@
       const dict = t();
       document.documentElement.lang = currentLang;
       document.title = dict.docTitle;
+      el('backLink').textContent = dict.backLink;
+      el('backLink').href = https://clearheaded1603-eng.github.io/Portfolio/?lang=${currentLang};
+      el('casePill').textContent = dict.casePill;
+      el('pageTitle').textContent = dict.pageTitle;
+      el('pageSubtitle').textContent = dict.pageSubtitle;
+      el('searchInput').placeholder = dict.searchPlaceholder;
+      el('toggleCreateBtn').textContent = dict.toggleCreate;
+      el('reloadBtn').textContent = dict.reload;
+      el('createTitle').textContent = dict.createTitle;
+      el('noteTitleInput').placeholder = dict.noteTitlePlaceholder;
+      el('noteTagInput').options[0].textContent = dict.tags.work;
+[20.12.2026 17:25] Stanislav Alexandrovich: el('noteTagInput').options[1].textContent = dict.tags.ideas;
+      el('noteTagInput').options[2].textContent = dict.tags.study;
+      el('noteBodyInput').placeholder = dict.noteBodyPlaceholder;
+      el('saveNoteBtn').textContent = dict.saveNote;
+      el('cancelCreateBtn').textContent = dict.cancel;
+      el('loadingTitle').textContent = dict.loadingTitle;
+      el('loadingSubtitle').textContent = dict.loadingSubtitle;
+      el('errorTitle').textContent = dict.errorTitle;
+      el('retryBtn').textContent = dict.retry;
+      el('emptyTitle').textContent = dict.emptyTitle;
+      el('emptyMessage').textContent = dict.emptyMessage;
+      el('resetFiltersBtn').textContent = dict.resetFilters;
 
-      backLink.textContent = dict.backLink;
-      backLink.href = https://clearheaded1603-eng.github.io/Portfolio/?lang=${currentLang};
-      casePill.textContent = dict.casePill;
-      pageTitle.textContent = dict.pageTitle;
-      pageSubtitle.textContent = dict.pageSubtitle;
-
-      controlsSection.setAttribute('aria-label', dict.controlsLabel);
-      searchInput.placeholder = dict.searchPlaceholder;
-      searchInput.setAttribute('aria-label', dict.searchAria);
-      clearSearchBtn.setAttribute('aria-label', dict.clearAria);
-      tagsBar.setAttribute('aria-label', dict.tagsAria);
-
-      toggleCreateBtn.textContent = dict.toggleCreate;
-      reloadBtn.textContent = dict.reload;
-[20.12.2026 17:13] Stanislav Alexandrovich: createBox.setAttribute('aria-label', dict.createBoxAria);
-      createTitle.textContent = dict.createTitle;
-      noteTitleInput.placeholder = dict.noteTitlePlaceholder;
-      noteTagInput.setAttribute('aria-label', dict.noteTagAria);
-      noteTagInput.options[0].textContent = dict.tags.work;
-      noteTagInput.options[1].textContent = dict.tags.ideas;
-      noteTagInput.options[2].textContent = dict.tags.study;
-      noteBodyInput.placeholder = dict.noteBodyPlaceholder;
-      saveNoteBtn.textContent = dict.saveNote;
-      cancelCreateBtn.textContent = dict.cancel;
-
-      loadingTitle.textContent = dict.loadingTitle;
-      loadingSubtitle.textContent = dict.loadingSubtitle;
-      errorTitle.textContent = dict.errorTitle;
-      retryBtn.textContent = dict.retry;
-      emptyTitle.textContent = dict.emptyTitle;
-      emptyMessage.textContent = dict.emptyMessage;
-      resetFiltersBtn.textContent = dict.resetFilters;
-      modalCloseBtn.setAttribute('aria-label', dict.closeModalAria);
-
-      document.querySelectorAll('.lang-btn').forEach(btn => {
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.lang === currentLang);
       });
 
+      const src = el('sourceLabel');
       if (currentLang === 'ru') {
-        sourceLabel.textContent = dict.sourceCatalog;
-        sourceLabel.classList.remove('fallback');
+        src.textContent = dict.sourceCatalog;
+        src.classList.remove('fallback');
       } else if (isUsingApiEn && apiEnNotes.length) {
-        sourceLabel.textContent = dict.sourceApiEn;
-        sourceLabel.classList.remove('fallback');
+        src.textContent = dict.sourceApiEn;
+        src.classList.remove('fallback');
       } else {
-        sourceLabel.textContent = dict.sourceFallback;
-        sourceLabel.classList.add('fallback');
+        src.textContent = dict.sourceFallback;
+        src.classList.add('fallback');
       }
 
       renderTags();
       renderNotes();
-
       if (activeModalNote) {
-        const refreshed = getAllNotes().find(n => n.id === activeModalNote.id) || activeModalNote;
+        const refreshed = getAllNotes().find((n) => n.id === activeModalNote.id) || activeModalNote;
         openModal(refreshed);
       }
     }
@@ -943,8 +819,7 @@
       const dict = t();
       isLoading = true;
       setViewState('loading');
-      counterLabel.textContent = dict.loadingText;
-
+      el('counterLabel').textContent = dict.loadingText;
       try {
         const res = await fetch(API_URL);
         if (!res.ok) throw new Error(HTTP ${res.status});
@@ -954,7 +829,7 @@
         isUsingApiEn = currentLang === 'en';
       } catch (err) {
         isUsingApiEn = false;
-        errorMessage.textContent = dict.errorFallback(err.message || 'Network error');
+        el('errorMessage').textContent = dict.errorFallback(err.message || 'Network error');
       } finally {
         isLoading = false;
         applyTranslations();
@@ -963,8 +838,9 @@
 
     function renderTags() {
       const dict = t();
-      tagsBar.innerHTML = '';
-      TAG_KEYS.forEach(tagKey => {
+      const bar = el('tagsBar');
+      bar.innerHTML = '';
+      TAG_KEYS.forEach((tagKey) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = tag-btn${activeTag === tagKey ? ' active' : ''};
@@ -974,199 +850,141 @@
           renderTags();
           renderNotes();
         });
-        tagsBar.appendChild(btn);
+        bar.appendChild(btn);
       });
     }
 
     function getFilteredNotes() {
       const dict = t();
-      const allNotes = getAllNotes();
       const q = searchQuery.trim().toLowerCase();
-
-      return allNotes.filter(item => {
+      return getAllNotes().filter((item) => {
         const matchesTag = activeTag === 'all' || item.tag === activeTag;
         if (!matchesTag) return false;
         if (!q) return true;
         const localizedTag = (dict.tags[item.tag] || item.tag).toLowerCase();
-        return (
-          item.title.toLowerCase().includes(q) ||
-          item.body.toLowerCase().includes(q) ||
-          localizedTag.includes(q)
-        );
+        return item.title.toLowerCase().includes(q)  item.body.toLowerCase().includes(q)  localizedTag.includes(q);
       });
     }
 
     function openModal(note) {
       const dict = t();
       activeModalNote = note;
-      modalTitle.textContent = note.title;
-      modalTag.textContent = dict.tags[note.tag] || note.tag;
-      modalDate.textContent = note.date;
-      modalId.textContent = ID: ${note.id};
-      modalBody.textContent = note.body;
-      noteModal.classList.add('open');
-      noteModal.setAttribute('aria-hidden', 'false');
+      el('modalTitle').textContent = note.title;
+      el('modalTag').textContent = dict.tags[note.tag] || note.tag;
+      el('modalDate').textContent = note.date;
+      el('modalId').textContent = ID: ${note.id};
+      el('modalBody').textContent = note.body;
+      el('noteModal').classList.add('open');
+      el('noteModal').setAttribute('aria-hidden', 'false');
       document.body.classList.add('modal-open');
     }
-[20.12.2026 17:13] Stanislav Alexandrovich: function closeModal() {
+
+    function closeModal() {
       activeModalNote = null;
-      noteModal.classList.remove('open');
-      noteModal.setAttribute('aria-hidden', 'true');
+      el('noteModal').classList.remove('open');
+      el('noteModal').setAttribute('aria-hidden', 'true');
       document.body.classList.remove('modal-open');
     }
-
-    function renderNotes() {
+[20.12.2026 17:25] Stanislav Alexandrovich: function renderNotes() {
       if (isLoading) return;
       const dict = t();
       const allNotes = getAllNotes();
       const filtered = getFilteredNotes();
-      counterLabel.textContent = dict.counter(filtered.length, allNotes.length);
-      notesGrid.innerHTML = '';
+      el('counterLabel').textContent = dict.counter(filtered.length, allNotes.length);
+      const grid = el('notesGrid');
+      grid.innerHTML = '';
 
-      if (allNotes.length === 0) {
-        setViewState('error');
-        return;
-      }
-
-      if (filtered.length === 0) {
-        setViewState('empty');
-        return;
-      }
-
+      if (!allNotes.length) return setViewState('error');
+      if (!filtered.length) return setViewState('empty');
       setViewState('list');
 
-      filtered.forEach(note => {
+      filtered.forEach((note) => {
         const card = document.createElement('article');
         card.className = 'note-card';
-
-        const top = document.createElement('div');
-        const metaRow = document.createElement('div');
-        metaRow.className = 'note-top';
-
-        const tagSpan = document.createElement('span');
-        tagSpan.className = 'note-tag';
-        tagSpan.textContent = dict.tags[note.tag] || note.tag;
-
-        const dateSpan = document.createElement('span');
-        dateSpan.className = 'note-date';
-        dateSpan.textContent = note.date;
-
-        metaRow.appendChild(tagSpan);
-        metaRow.appendChild(dateSpan);
-
-        const h3 = document.createElement('h3');
-        h3.className = 'note-title';
-        h3.textContent = note.title;
-
-        const p = document.createElement('p');
-        p.className = 'note-excerpt';
-        p.textContent = note.body;
-
-        top.appendChild(metaRow);
-        top.appendChild(h3);
-        top.appendChild(p);
-
-        const footer = document.createElement('div');
-        footer.className = 'note-footer';
-
-        const idSpan = document.createElement('span');
-        idSpan.className = 'note-id';
-        idSpan.textContent = #${note.id};
-
-        const openBtn = document.createElement('button');
-        openBtn.type = 'button';
-        openBtn.className = 'btn';
-        openBtn.textContent = dict.openNote;
-        openBtn.addEventListener('click', () => openModal(note));
-
-        footer.appendChild(idSpan);
-        footer.appendChild(openBtn);
-
-        card.appendChild(top);
-        card.appendChild(footer);
-        notesGrid.appendChild(card);
+        card.innerHTML = 
+          <div>
+            <div class="note-top">
+              <span class="note-tag">${dict.tags[note.tag] || note.tag}</span>
+              <span class="note-date">${note.date}</span>
+            </div>
+            <h3 class="note-title"></h3>
+            <p class="note-excerpt"></p>
+          </div>
+          <div class="note-footer">
+            <span class="note-id">#${note.id}</span>
+            <button type="button" class="btn open-btn">${dict.openNote}</button>
+          </div>
+        ;
+        card.querySelector('.note-title').textContent = note.title;
+        card.querySelector('.note-excerpt').textContent = note.body;
+        card.querySelector('.open-btn').addEventListener('click', () => openModal(note));
+        grid.appendChild(card);
       });
     }
 
-    document.querySelectorAll('.lang-btn').forEach(btn => {
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextLang = btn.dataset.lang;
         if (!nextLang || nextLang === currentLang) return;
         currentLang = nextLang;
-        try {
-          localStorage.setItem(LANG_STORAGE_KEY, currentLang);
-        } catch (_) {}
-        if (currentLang === 'en' && !apiEnNotes.length) {
-          loadNotesFromApi();
-        } else {
-          applyTranslations();
-        }
+        try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (_) {}
+        if (currentLang === 'en' && !apiEnNotes.length) loadNotesFromApi();
+        else applyTranslations();
       });
     });
 
-    searchInput.addEventListener('input', () => {
-      searchQuery = searchInput.value;
-      clearSearchBtn.classList.toggle('visible', searchQuery.trim().length > 0);
+    el('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      el('clearSearchBtn').classList.toggle('visible', searchQuery.trim().length > 0);
       renderNotes();
     });
 
-    clearSearchBtn.addEventListener('click', () => {
+    el('clearSearchBtn').addEventListener('click', () => {
       searchQuery = '';
-      searchInput.value = '';
-      clearSearchBtn.classList.remove('visible');
+      el('searchInput').value = '';
+      el('clearSearchBtn').classList.remove('visible');
       renderNotes();
-      searchInput.focus();
     });
 
     function resetAllFilters() {
       activeTag = 'all';
       searchQuery = '';
-      searchInput.value = '';
-      clearSearchBtn.classList.remove('visible');
+      el('searchInput').value = '';
+      el('clearSearchBtn').classList.remove('visible');
       renderTags();
       renderNotes();
     }
 
-    resetFiltersBtn.addEventListener('click', resetAllFilters);
-    reloadBtn.addEventListener('click', loadNotesFromApi);
-    retryBtn.addEventListener('click', loadNotesFromApi);
-
-    toggleCreateBtn.addEventListener('click', () => {
-      createBox.classList.toggle('open');
-      if (createBox.classList.contains('open')) noteTitleInput.focus();
+    el('resetFiltersBtn').addEventListener('click', resetAllFilters);
+    el('reloadBtn').addEventListener('click', loadNotesFromApi);
+    el('retryBtn').addEventListener('click', loadNotesFromApi);
+    el('toggleCreateBtn').addEventListener('click', () => el('createBox').classList.toggle('open'));
+    el('cancelCreateBtn').addEventListener('click', () => {
+      el('createBox').classList.remove('open');
+      el('createNoteForm').reset();
     });
 
-    cancelCreateBtn.addEventListener('click', () => {
-      createBox.classList.remove('open');
-      createNoteForm.reset();
-    });
-[20.12.2026 17:13] Stanislav Alexandrovich: createNoteForm.addEventListener('submit', e => {
+    el('createNoteForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const title = noteTitleInput.value.trim();
-      const body = noteBodyInput.value.trim();
+      const title = el('noteTitleInput').value.trim();
+      const body = el('noteBodyInput').value.trim();
       if (!title || !body) return;
-
       customNotes.unshift({
         id: Date.now() % 10000,
-        tag: noteTagInput.value,
+        tag: el('noteTagInput').value,
         date: t().today,
         isToday: true,
         title,
         body
       });
-
-      createNoteForm.reset();
-      createBox.classList.remove('open');
+      el('createNoteForm').reset();
+      el('createBox').classList.remove('open');
       resetAllFilters();
     });
 
-    modalCloseBtn.addEventListener('click', closeModal);
-    noteModal.addEventListener('click', e => {
-      if (e.target === noteModal) closeModal();
-    });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && noteModal.classList.contains('open')) closeModal();
-    });
+    el('modalCloseBtn').addEventListener('click', closeModal);
+    el('noteModal').addEventListener('click', (e) => { if (e.target === el('noteModal')) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && el('noteModal').classList.contains('open')) closeModal(); });
 
     applyTranslations();
   </script>
